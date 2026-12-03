@@ -1,0 +1,171 @@
+### Alle acts
+GET http://localhost:8080/api/acts
+
+### Niveau 1 — acts van één dag
+GET http://localhost:8080/api/acts?day=SATURDAY
+
+### Niveau 1 — één act
+GET http://localhost:8080/api/acts/4
+
+### Niveau 1 — nieuwe act (verwacht 201)
+POST http://localhost:8080/api/acts
+Content-Type: application/json
+
+{
+  "name": "De Nachtegalen",
+  "genre": "INDIE",
+  "stage": "CLUB",
+  "day": "FRIDAY",
+  "startTime": "17:00",
+  "durationMinutes": 45,
+  "fee": 2500,
+  "headliner": false
+}
+
+### Niveau 1 — act aanpassen
+PUT http://localhost:8080/api/acts/3
+Content-Type: application/json
+
+{
+  "name": "Kraak",
+  "genre": "ROCK",
+  "stage": "MARQUEE",
+  "day": "FRIDAY",
+  "startTime": "20:15",
+  "durationMinutes": 60,
+  "fee": 3500,
+  "headliner": false
+}
+
+### Niveau 1 — act verwijderen (verwacht 204)
+DELETE http://localhost:8080/api/acts/18
+
+### Niveau 2 — onbestaand id (verwacht 404)
+GET http://localhost:8080/api/acts/999
+
+### Niveau 2 — ongeldige act (verwacht 400)
+POST http://localhost:8080/api/acts
+Content-Type: application/json
+
+{
+  "name": "",
+  "genre": "POP",
+  "durationMinutes": 5,
+  "fee": -10
+}
+
+### Niveau 2 — uitdaging: tweede headliner op vrijdag MAIN (verwacht 409)
+POST http://localhost:8080/api/acts
+Content-Type: application/json
+
+{
+  "name": "Nog een headliner",
+  "genre": "ROCK",
+  "stage": "MAIN",
+  "day": "FRIDAY",
+  "startTime": "23:30",
+  "durationMinutes": 60,
+  "fee": 30000,
+  "headliner": true
+}
+
+### Niveau 3 — zoeken met gecombineerde filters
+GET http://localhost:8080/api/acts/search?day=SATURDAY&after=20:00
+
+### Niveau 3 — zoeken: rock-headliners
+GET http://localhost:8080/api/acts/search?genre=ROCK&headliner=true
+
+### Niveau 3 — affiche
+GET http://localhost:8080/api/acts/poster?day=FRIDAY
+
+### Niveau 3 — vertraging
+POST http://localhost:8080/api/acts/delay?day=FRIDAY&stage=MAIN&minutes=30
+
+### Niveau 3 — statistieken
+GET http://localhost:8080/api/acts/stats
+
+# ============================================================================
+# Deel 2 — niveau 5: relaties
+# ============================================================================
+
+### 5.1 Tech rider toevoegen / vervangen
+PUT http://localhost:8080/api/acts/4/techrider
+Content-Type: application/json
+
+{
+  "musicians": 5,
+  "backline": "drumstel, 2 gitaarversterkers, piano",
+  "setupMinutes": 30
+}
+
+### 5.1 Tech rider opvragen (404 zolang er geen is)
+GET http://localhost:8080/api/acts/4/techrider
+
+### 5.1 Ongeldige tech rider (verwacht 400)
+PUT http://localhost:8080/api/acts/4/techrider
+Content-Type: application/json
+
+{
+  "musicians": 0,
+  "setupMinutes": -5
+}
+
+### 5.2 Review toevoegen (verwacht 201)
+POST http://localhost:8080/api/acts/4/reviews
+Content-Type: application/json
+
+{
+  "score": 5,
+  "comment": "Beste set van het weekend"
+}
+
+### 5.2 Nog een review
+POST http://localhost:8080/api/acts/11/reviews
+Content-Type: application/json
+
+{
+  "score": 3
+}
+
+### 5.2 Ongeldige score (verwacht 400)
+POST http://localhost:8080/api/acts/11/reviews
+Content-Type: application/json
+
+{
+  "score": 6
+}
+
+### 5.2 Reviews van een act
+GET http://localhost:8080/api/acts/4/reviews
+
+### 5.2 Top-rated
+GET http://localhost:8080/api/acts/top-rated?limit=3
+
+### 5.3 Nieuwe bezoeker (verwacht 201)
+POST http://localhost:8080/api/visitors
+Content-Type: application/json
+
+{
+  "name": "Lotte"
+}
+
+### 5.3 The Velvet Owls (vrijdag 21:30–23:00) in de timetable
+POST http://localhost:8080/api/visitors/1/favorites/4
+
+### 5.3 DJ Mistral (vrijdag 23:00) sluit aan: geen overlap
+POST http://localhost:8080/api/visitors/1/favorites/5
+
+### 5.3 Uitdaging: Saffron Skies (vrijdag 22:00) overlapt (verwacht 409)
+POST http://localhost:8080/api/visitors/1/favorites/6
+
+### 5.3 Timetable van de bezoeker
+GET http://localhost:8080/api/visitors/1
+
+### 5.3 Act uit de timetable halen (verwacht 204)
+DELETE http://localhost:8080/api/visitors/1/favorites/5
+
+### 5.3 Act met reviews, tech rider en in een timetable verwijderen (verwacht 204)
+DELETE http://localhost:8080/api/acts/4
+
+### Bonus — alle bezoekers met hun timetable (kijk naar de SQL-log)
+GET http://localhost:8080/api/visitors
